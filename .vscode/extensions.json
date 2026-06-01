@@ -1,0 +1,16 @@
+{
+    "recommendations": [
+        "PKief.material-icon-theme",
+        "johnpapa.peacock",
+        "bmewburn.vscode-intelephense-client",
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "rangav.vscode-thunder-client",
+        "humao.rest-client",
+        "eamodio.gitlens",
+        "mikestead.dotenv",
+        "ms-vscode-remote.remote-ssh",
+        "ms-vscode.remote-explorer",
+        "GitHub.Copilot"
+    ]
+}

@@ -1,0 +1,58 @@
+# ============================================================================
+# FICHIERS & DOSSIERS À IGNORER DANS GIT
+# ============================================================================
+
+# 🔐 Configuration sensible
+.env
+.env.local
+.env.*.local
+
+# 📦 Dépendances
+node_modules/
+vendor/
+composer.lock
+
+# 🗂️ Fichiers système
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/settings.json
+
+# 📝 Logs
+logs/
+*.log
+
+# 📦 Build & Distribution
+dist/
+build/
+*.min.js
+*.min.css
+
+# 🧪 Tests
+coverage/
+.phpunit.result.cache
+
+# 💾 Cache
+cache/
+temp/
+tmp/
+
+# 📊 Database backups
+*.sql
+!database/database.sql
+database/backups/
+
+# 🖼️ Uploads utilisateur
+public/uploads/
+public/assets/user-content/
+
+# 🎯 IDE
+*.sublime-workspace
+*.code-workspace
+
+# 🔧 OS
+.DS_Store
+desktop.ini

@@ -1,11 +1,21 @@
 <?php
+/**
+ * ENDPOINT API - Vérification de session
+ * GET /api/session.php
+ * 
+ * Chemin: backend/api/session.php
+ */
+
+require_once __DIR__ . '/../includes/config.php';
+
 header('Content-Type: application/json');
-require_once 'config.php';
 
 if (isUserLoggedIn()) {
+    $user = getCurrentUser();
+    
     echo json_encode([
         'logged_in' => true,
-        'user' => getCurrentUser()
+        'user' => $user
     ]);
 } else {
     echo json_encode([
@@ -14,5 +24,4 @@ if (isUserLoggedIn()) {
     ]);
 }
 
-$conn->close();
 ?>
