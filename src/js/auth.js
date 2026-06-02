@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // Récupérer la session utilisateur
 async function getSessionUser() {
     try {
-        const response = await fetch('get-user-session.php');
+        const response = await fetch('/comind_v02/backend/api/session.php');
         const data = await response.json();
         return data;
     } catch (error) {
@@ -142,7 +142,7 @@ async function handleLogin(e) {
         formData.append('email', email);
         formData.append('password', password);
         
-        const response = await fetch('login.php', {
+        const response = await fetch('/comind_v02/backend/api/login.php', {
             method: 'POST',
             body: formData
         });
@@ -151,7 +151,7 @@ async function handleLogin(e) {
         
         if (data.success) {
             showMessage('Connexion réussie!', 'success');
-            localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem('user', JSON.stringify(data.data.user));
             
             if (rememberMe) {
                 localStorage.setItem('rememberMe', 'true');
@@ -159,7 +159,7 @@ async function handleLogin(e) {
             
             // Redirection après 1.5 secondes
             setTimeout(() => {
-                window.location.href = data.redirect;
+                window.location.href = data.redirect_url;
             }, 1500);
         } else {
             showMessage(data.message, 'error');
@@ -207,7 +207,7 @@ async function handleRegister(e) {
         formData.append('confirm_password', confirmPassword);
         formData.append('role', role);
         
-        const response = await fetch('register.php', {
+        const response = await fetch('/comind_v02/backend/api/register.php', {
             method: 'POST',
             body: formData
         });

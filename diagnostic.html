@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic CoMind - Vérifier la connexion</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .diagnostic-section {
+            margin-bottom: 30px;
+            border: 2px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .diagnostic-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            font-size: 0.95em;
+        }
+        .status.success i {
+            color: #4CAF50;
+        }
+        .status.error i {
+            color: #f44336;
+        }
+        .status.info i {
+            color: #2196F3;
+        }
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        .response {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            max-height: 400px;
+            overflow-y: auto;
+            color: #333;
+        }
+        .response pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 0;
+        }
+        .hint {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #1565c0;
+        }
+        .loading {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <i class="bi bi-stethoscope"></i>
+            Diagnostic CoMind - Vérifier la Configuration
+        </h1>
+
+        <div class="diagnostic-section">
+            <h2>🔍 État du Système</h2>
+            <div id="diagnostics">
+                <p><span class="loading"></span> Vérification en cours...</p>
+            </div>
+        </div>
+
+        <div class="diagnostic-section">
+            <h2>🧪 Tests d'Authentification</h2>
+            <div class="test-buttons">
+                <button class="btn-primary" onclick="testLogin()">Tester la Connexion</button>
+                <button class="btn-secondary" onclick="testDiagnostic()">Vérifier la Base de Données</button>
+                <button class="btn-secondary" onclick="testSession()">Tester la Session</button>
+            </div>
+            <div id="testResults"></div>
+        </div>
+
+        <div class="diagnostic-section">
+            <h2>❓ Résolution des Problèmes</h2>
+            <div class="hint">
+                <strong>Le message "Erreur lors de la connexion" s'affiche ?</strong><br><br>
+                ✓ Cliquez sur "Vérifier la Base de Données" pour voir l'état de votre configuration<br>
+                ✓ Vérifiez que la base de données `comind_v02` existe<br>
+                ✓ Vérifiez que la table `utilisateurs` existe et contient vos comptes<br>
+                ✓ Vérifiez que XAMPP (MySQL) est en cours d'exécution
+            </div>
+        </div>
+
+        <div class="diagnostic-section">
+            <h2>📋 Pour Créer un Compte Test</h2>
+            <p>Exécutez ce code SQL dans phpMyAdmin :</p>
+            <pre style="background: #f5f5f5; padding: 10px; border-radius: 4px; overflow-x: auto;">
+INSERT INTO utilisateurs (prenom, nom, email, password, role) 
+VALUES ('Test', 'User', 'test@example.com', '$2y$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcg7b3XeKeUxWdeS86E36DH4LnC', 'apprenant');
+
+-- Mot de passe du compte test : password123</pre>
+        </div>
+    </div>
+
+    <script>
+        // Tester la configuration au chargement
+        window.addEventListener('load', () => {
+            testDiagnostic();
+        });
+
+        async function testDiagnostic() {
+            const resultsDiv = document.getElementById('diagnostics');
+            resultsDiv.innerHTML = '<p><span class="loading"></span> Vérification...</p>';
+            
+            try {
+                const response = await fetch('/comind_v02/backend/api/diagnostic.php');
+                const data = await response.json();
+                
+                let html = '';
+                
+                // Database Connection
+                const dbStatus = data.database_connection ? 'success' : 'error';
+                html += `<div class="status ${dbStatus}">
+                    <i class="bi bi-${data.database_connection ? 'check-circle' : 'x-circle'}"></i>
+                    <span>Base de données: ${data.database_connection ? 'Connectée ✓' : 'Erreur de connexion ✗'}</span>
+                </div>`;
+                
+                // Tables
+                const tablesStatus = data.tables_exist ? 'success' : 'error';
+                html += `<div class="status ${tablesStatus}">
+                    <i class="bi bi-${data.tables_exist ? 'check-circle' : 'x-circle'}"></i>
+                    <span>Table utilisateurs: ${data.tables_exist ? 'Existe ✓' : 'N\'existe pas ✗'}</span>
+                </div>`;
+                
+                // Users count
+                html += `<div class="status info">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Nombre d'utilisateurs: ${data.users_count}</span>
+                </div>`;
+                
+                // Session
+                const sessionStatus = data.session_working ? 'success' : 'error';
+                html += `<div class="status ${sessionStatus}">
+                    <i class="bi bi-${data.session_working ? 'check-circle' : 'x-circle'}"></i>
+                    <span>Session PHP: ${data.session_working ? 'Fonctionne ✓' : 'Erreur ✗'}</span>
+                </div>`;
+                
+                // Config
+                html += `<div style="margin-top: 15px; padding: 10px; background: #f9f9f9; border-radius: 4px;">
+                    <strong>Configuration:</strong><br>
+                    Base: ${data.config.DB_NAME} @ ${data.config.DB_HOST}:${data.config.DB_PORT}<br>
+                    Utilisateur: ${data.config.DB_USER}<br>
+                    Environnement: ${data.config.APP_ENV} (Debug: ${data.config.APP_DEBUG ? 'ON' : 'OFF'})
+                </div>`;
+                
+                // Errors
+                if (data.errors.length > 0) {
+                    html += `<div style="margin-top: 15px; background: #ffebee; border-left: 4px solid #f44336; padding: 10px; border-radius: 4px;">
+                        <strong>Erreurs détectées:</strong><br>
+                        ${data.errors.map(e => `• ${e}`).join('<br>')}
+                    </div>`;
+                }
+                
+                // Users list
+                if (data.users && data.users.length > 0) {
+                    html += `<div style="margin-top: 15px;">
+                        <strong>Utilisateurs existants:</strong>
+                        <div class="response"><pre>${JSON.stringify(data.users, null, 2)}</pre></div>
+                    </div>`;
+                }
+                
+                resultsDiv.innerHTML = html;
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="status error">
+                    <i class="bi bi-x-circle"></i>
+                    <span>Erreur: ${error.message}</span>
+                </div>`;
+            }
+        }
+
+        async function testLogin() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<p><span class="loading"></span> Test en cours...</p>';
+            
+            const formData = new FormData();
+            formData.append('email', 'test@example.com');
+            formData.append('password', 'password123');
+            
+            try {
+                const response = await fetch('/comind_v02/backend/api/login.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                const status = data.success ? 'success' : 'error';
+                resultsDiv.innerHTML = `
+                    <div class="status ${status}">
+                        <i class="bi bi-${data.success ? 'check-circle' : 'x-circle'}"></i>
+                        <span>${data.message}</span>
+                    </div>
+                    <div class="response"><pre>${JSON.stringify(data, null, 2)}</pre></div>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="status error">
+                    <i class="bi bi-x-circle"></i>
+                    <span>Erreur réseau: ${error.message}</span>
+                </div>`;
+            }
+        }
+
+        async function testSession() {
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<p><span class="loading"></span> Vérification...</p>';
+            
+            try {
+                const response = await fetch('/comind_v02/backend/api/session.php');
+                const data = await response.json();
+                
+                const status = data.logged_in ? 'success' : 'info';
+                resultsDiv.innerHTML = `
+                    <div class="status ${status}">
+                        <i class="bi bi-${data.logged_in ? 'check-circle' : 'info-circle'}"></i>
+                        <span>${data.logged_in ? 'Utilisateur connecté' : 'Pas d\'utilisateur connecté'}</span>
+                    </div>
+                    <div class="response"><pre>${JSON.stringify(data, null, 2)}</pre></div>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="status error">
+                    <i class="bi bi-x-circle"></i>
+                    <span>Erreur: ${error.message}</span>
+                </div>`;
+            }
+        }
+    </script>
+</body>
+</html>

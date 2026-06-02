@@ -75,7 +75,11 @@ try {
     ]);
     
 } catch (Exception $e) {
-    jsonResponse(false, 'Erreur lors de l\'inscription');
+    if (APP_DEBUG) {
+        jsonResponse(false, 'Erreur serveur: ' . $e->getMessage());
+    } else {
+        jsonResponse(false, 'Erreur lors de l\'inscription');
+    }
 }
 
 ?>

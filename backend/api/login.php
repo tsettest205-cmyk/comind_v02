@@ -31,17 +31,18 @@ try {
     $stmt = $pdo->prepare("SELECT id, email, prenom, nom, password, role FROM utilisateurs WHERE email = ?");
     $stmt->execute([$email]);
     
-    if ($stmt->rowCount() === 0) {
+    $user = $stmt->fetch();
+    
+    if (!$user) {
         jsonResponse(false, 'Email ou mot de passe incorrect');
     }
-    
-    $user = $stmt->fetch();
     
     if (!verifyPassword($password, $user['password'])) {
         jsonResponse(false, 'Email ou mot de passe incorrect');
     }
     
-    // Connexion réussie - créer la session
+    // Connexion réussie - régénérer la session et créer les variables
+    session_regenerate_id(true);
     $_SESSION['user_id'] = $user['id'];
     $_SESSION['user_email'] = $user['email'];
     $_SESSION['user_role'] = $user['role'];
@@ -63,7 +64,11 @@ try {
     ]);
     
 } catch (Exception $e) {
-    jsonResponse(false, 'Erreur lors de la connexion');
+    if (APP_DEBUG) {
+        jsonResponse(false, 'Erreur serveur: ' . $e->getMessage());
+    } else {
+        jsonResponse(false, 'Erreur lors de la connexion');
+    }
 }
 
 ?>
